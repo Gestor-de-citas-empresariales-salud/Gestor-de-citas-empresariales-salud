@@ -88,8 +88,17 @@ async def validation_exception_handler(request, exc):
         msg_original = err.get("msg", "")
         loc = err.get("loc", [])
         campo = loc[-1] if loc else "campo"
+        valor_entrada = err.get("input")
 
-        if "at least" in msg_original or "min_length" in err.get("type", ""):
+        if valor_entrada is None or (
+            isinstance(valor_entrada, str) and valor_entrada.strip() == ""
+        ):
+            mensaje = f"El campo '{campo}' es obligatorio"
+        elif "valid email address" in msg_original:
+            mensaje = (
+                f"Error en el campo '{campo}': formato de correo electrónico inválido"
+            )
+        elif "at least" in msg_original or "min_length" in err.get("type", ""):
             mensaje = f"El campo '{campo}' es obligatorio o muy corto"
         elif "string type" in msg_original or "field required" in msg_original:
             mensaje = f"El campo '{campo}' es obligatorio"
