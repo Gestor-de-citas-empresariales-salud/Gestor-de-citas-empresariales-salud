@@ -1,0 +1,8 @@
+{
+  "mensaje": "Operación exitosa: Controlar el límite de aforo por sede",
+  "data": {
+    "sede_id": 1,
+    "max_capacity_hora": 3
+  },
+  "success": true
+}

@@ -1,0 +1,9 @@
+{
+  "mensaje": "Operación exitosa: Confirmar la llegada del paciente",
+  "data": {
+    "cita_id": "4e078eff-2b59-4d59-8a98-5aec3be36345",
+    "estado": "En Sala",
+    "hora_llegada": "2026-11-30T17:51:11"
+  },
+  "success": true
+}

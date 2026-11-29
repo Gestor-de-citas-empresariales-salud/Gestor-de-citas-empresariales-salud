@@ -1,0 +1,5 @@
+{
+  "mensaje": "El campo 'paciente_id' es obligatorio o muy corto",
+  "data": null,
+  "success": false
+}

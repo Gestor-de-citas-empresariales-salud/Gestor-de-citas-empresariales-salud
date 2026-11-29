@@ -1,0 +1,9 @@
+{
+  "mensaje": "Operación exitosa: Reprogramar una cita médica",
+  "data": {
+    "cita_id": "0005c19d-933d-41a9-97d0-49faf37bac3b",
+    "estado": "Reservada",
+    "nuevo_espacio_id": "281d6f14-c9f1-4da1-9452-e38e0340f3d3"
+  },
+  "success": true
+}

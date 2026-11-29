@@ -1,0 +1,11 @@
+{
+  "mensaje": "Operación exitosa: Validar los permisos de rol",
+  "data": {
+    "autorizado": true,
+    "usuario_id": "7d2e9a40-1c11-4a3e-8f55-0e2b7c6d1a22",
+    "roles": [
+      "MEDICO"
+    ]
+  },
+  "success": true
+}

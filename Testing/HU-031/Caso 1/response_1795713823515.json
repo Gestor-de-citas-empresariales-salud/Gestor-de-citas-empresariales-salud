@@ -1,0 +1,12 @@
+{
+  "mensaje": "Operación exitosa: Generar token JWT",
+  "data": {
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI3ZDJlOWE0MC0xYzExLTRhM2UtOGY1NS0wZTJiN2M2ZDFhMjIiLCJlbWFpbCI6ImFuZHJlcy5wZXJlekBjbGluaWNhLmNvbSIsInJvbGVzIjpbIk1FRElDTyJdLCJpYXQiOjE3OTU3MTM4MjMsImV4cCI6MTc5NTcxNDcyM30.XwNCptQwivnZgmbODNMatJk_73VK-DvSoYNTDXHOCpA",
+    "token_type": "Bearer",
+    "expires_in": 900,
+    "roles": [
+      "MEDICO"
+    ]
+  },
+  "success": true
+}

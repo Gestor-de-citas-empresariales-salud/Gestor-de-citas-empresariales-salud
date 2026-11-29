@@ -1,0 +1,12 @@
+{
+  "mensaje": "Operación exitosa: Agendar una cita médica",
+  "data": {
+    "cita_id": "f282f727-0893-4a43-9204-ba32f5b4701b",
+    "estado": "Reservada",
+    "fecha": "2026-11-16",
+    "hora_inicio": "07:00",
+    "profesional_id": "7d2e9a40-1c11-4a3e-8f55-0e2b7c6d1a22",
+    "sede_id": 3
+  },
+  "success": true
+}

@@ -1,0 +1,5 @@
+{
+  "mensaje": "Error en el campo 'paciente_id': Input should be a valid string",
+  "data": null,
+  "success": false
+}

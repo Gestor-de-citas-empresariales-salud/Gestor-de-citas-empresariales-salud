@@ -1,0 +1,5 @@
+{
+  "mensaje": "Error en el campo 'fecha_fin': Input should be a valid date or datetime, input is too short",
+  "data": null,
+  "success": false
+}
