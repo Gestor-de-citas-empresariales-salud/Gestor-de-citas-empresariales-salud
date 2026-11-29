@@ -1,0 +1,9 @@
+{
+  "mensaje": "Operación exitosa: Cancelar una cita médica",
+  "data": {
+    "cita_id": "deb6e910-4ff5-4e7b-aeda-14ce54a72716",
+    "estado": "Cancelada",
+    "espacio_liberado": true
+  },
+  "success": true
+}

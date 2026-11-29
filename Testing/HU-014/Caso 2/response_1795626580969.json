@@ -1,0 +1,5 @@
+{
+  "mensaje": "Error en el campo 'sede_id': Input should be a valid integer, unable to parse string as an integer",
+  "data": null,
+  "success": false
+}

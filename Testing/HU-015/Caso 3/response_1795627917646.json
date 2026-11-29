@@ -1,0 +1,7 @@
+{
+  "mensaje": "No existen espacios disponibles para los criterios indicados",
+  "data": {
+    "disponibilidad": []
+  },
+  "success": false
+}
