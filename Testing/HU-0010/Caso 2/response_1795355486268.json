@@ -1,0 +1,8 @@
+{
+  "mensaje": "Operación exitosa: Parametrizar requisitos previos o preparación",
+  "data": {
+    "especialidad_id": 1,
+    "requisitos_registrados": true
+  },
+  "success": true
+}

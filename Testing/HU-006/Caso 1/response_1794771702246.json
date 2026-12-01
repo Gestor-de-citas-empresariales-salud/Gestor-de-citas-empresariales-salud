@@ -1,0 +1,9 @@
+{
+  "mensaje": "Operación exitosa: Crear un perfil de un profesional de la salud",
+  "data": {
+    "profesional_id": "2bae0a8e-c92a-4bd4-854c-6f59405670c6",
+    "usuario_creado": true,
+    "estado": "PENDIENTE_VALIDACION"
+  },
+  "success": true
+}

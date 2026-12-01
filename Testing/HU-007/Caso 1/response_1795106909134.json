@@ -1,0 +1,9 @@
+{
+  "mensaje": "Operación exitosa: Asignar sedes/consultorios al profesional",
+  "data": {
+    "profesional_id": "7d2e9a40-1c11-4a3e-8f55-0e2b7c6d1a22",
+    "sede_id": 3,
+    "asignada": true
+  },
+  "success": true
+}

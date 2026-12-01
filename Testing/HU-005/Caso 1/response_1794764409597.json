@@ -1,0 +1,16 @@
+{
+  "mensaje": "Operación exitosa: Gestionar los contactos de emergencia del paciente",
+  "data": {
+    "paciente_id": "b3c1f1de-5a1e-4f0b-9d3a-2f7b1c9e8a10",
+    "total_contactos": 1,
+    "contactos": [
+      {
+        "contacto_id": 501,
+        "nombre": "Marge",
+        "parentesco": "Madre",
+        "telefono": "3012366234"
+      }
+    ]
+  },
+  "success": true
+}

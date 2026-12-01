@@ -1,0 +1,11 @@
+{
+  "mensaje": "Operación exitosa: Modificar un contacto",
+  "data": {
+    "paciente_id": "b3c1f1de-5a1e-4f0b-9d3a-2f7b1c9e8a10",
+    "email": "lalis@correo.com",
+    "telefono": "3003312213",
+    "direccion": "Cra 27 # 10-15",
+    "fecha_actualizacion": "2026-11-14T08:10:12.538709"
+  },
+  "success": true
+}

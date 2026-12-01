@@ -1,0 +1,11 @@
+{
+  "mensaje": "Operación exitosa: Registrar los datos de un paciente",
+  "data": {
+    "paciente_id": "9be8be86-1a81-45d2-9426-883c9af942d8",
+    "numero_documento": "98765435",
+    "nombres": "Lalis",
+    "apellidos": "Gómez Ríos",
+    "token_inicial": "eyJhbGciOi..."
+  },
+  "success": true
+}

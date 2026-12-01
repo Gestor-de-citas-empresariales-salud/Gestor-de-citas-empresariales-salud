@@ -1,0 +1,12 @@
+{
+  "mensaje": "Operación exitosa: Asociar el código CUPS correspondiente",
+  "data": {
+    "especialidad_id": 11,
+    "total_codigos": 2,
+    "codigos_cups": [
+      "890281",
+      "890381"
+    ]
+  },
+  "success": true
+}

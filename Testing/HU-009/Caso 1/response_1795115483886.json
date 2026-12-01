@@ -1,0 +1,8 @@
+{
+  "mensaje": "Operación exitosa: Crear una nueva especialidad",
+  "data": {
+    "especialidad_id": 11,
+    "nombre": "Cardiología"
+  },
+  "success": true
+}
