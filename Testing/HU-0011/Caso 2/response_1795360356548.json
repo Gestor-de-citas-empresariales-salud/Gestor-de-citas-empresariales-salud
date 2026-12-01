@@ -1,0 +1,10 @@
+{
+  "mensaje": "Operación exitosa: Crear un consultorio u oficina",
+  "data": {
+    "consultorio_id": 31,
+    "sede_id": 1,
+    "codigo": "C-103",
+    "tipo": "CONSULTA_EXTERNA"
+  },
+  "success": true
+}

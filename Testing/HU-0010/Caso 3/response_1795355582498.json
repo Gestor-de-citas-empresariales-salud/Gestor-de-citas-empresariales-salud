@@ -1,0 +1,9 @@
+{
+  "mensaje": "Operación exitosa: Establecer una tarifa base para el copago",
+  "data": {
+    "especialidad_id": 1,
+    "tarifa_base": 35000,
+    "moneda": "COP"
+  },
+  "success": true
+}

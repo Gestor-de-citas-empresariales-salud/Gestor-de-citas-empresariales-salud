@@ -129,7 +129,2690 @@ profesionales = [
 
 ## 2. TESTING
 
-### 2.1. HU-013: Controlar el límite de aforo de una sede
+### 2.1. HU-001: Registrar los datos de un paciente
+
+**Endpoints:**
+
+- `POST /api/v1/pacientes/`
+
+#### CASO 1: Registro exitoso de un paciente adulto
+
+**Resultado esperado:** 201 Created
+
+**Resultado obtenido:** 201 Created ✅
+
+##### Prueba
+
+**Endpoint:** `POST /api/v1/pacientes/`
+
+**Autenticación:** Sin encabezado `Authorization` (sin token)
+
+_Request body:_
+
+```json
+{
+  "tipo_documento_id": 1,
+  "numero_documento": "1098768432",
+  "nombres": "Laura",
+  "apellidos": "Pedraza Orozco",
+  "fecha_nacimiento": "1996-02-8",
+  "genero_id": 2,
+  "email": "laura@correo.com",
+  "telefono": "3001234567",
+  "direccion": "Cra 25 # 10-15",
+  "password": "********"
+}
+```
+
+_Response body: 201 Created_
+
+![Evidencia](<HU-001/Caso 1/Captura de pantalla_12-11-2026_162351_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Operación exitosa: Registrar los datos de un paciente",
+  "data": {
+    "paciente_id": "52804bbb-ea92-43e0-90b6-a260b3fdc8b2",
+    "numero_documento": "1098768432",
+    "nombres": "Laura",
+    "apellidos": "Pedraza Orozco",
+    "token_inicial": "eyJhbGciOi..."
+  },
+  "success": true
+}
+```
+
+#### CASO 2: Datos inválidos (correo electrónico sin formato válido)
+
+**Resultado esperado:** 400 Bad Request
+
+**Resultado obtenido:** 400 Bad Request ✅
+
+##### Prueba
+
+**Endpoint:** `POST /api/v1/pacientes/`
+
+**Autenticación:** Sin encabezado `Authorization` (sin token)
+
+_Request body:_
+
+```json
+{
+  "tipo_documento_id": 1,
+  "numero_documento": "1098768435",
+  "nombres": "Marcela",
+  "apellidos": "Pedraza Orozco",
+  "fecha_nacimiento": "1996-02-8",
+  "genero_id": 2,
+  "email": "Marcecorreo.com",
+  "telefono": "3001234567",
+  "direccion": "Cra 25 # 10-15",
+  "password": "********"
+}
+```
+
+_Response body: 400 Bad Request_
+
+![Evidencia](<HU-001/Caso 2/Captura de pantalla_12-11-2026_162714_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Los datos o parámetros proporcionados son inválidos o faltan campos requeridos",
+  "data": null,
+  "success": false
+}
+```
+
+#### CASO 3: Paciente duplicado (documento ya registrado)
+
+**Resultado esperado:** 409 Conflict
+
+**Resultado obtenido:** 409 Conflict ✅
+
+##### Prueba
+
+**Endpoint:** `POST /api/v1/pacientes/`
+
+**Autenticación:** Sin encabezado `Authorization` (sin token)
+
+_Request body:_
+
+```json
+{
+  "tipo_documento_id": 1,
+  "numero_documento": "1098765432",
+  "nombres": "Marcela",
+  "apellidos": "Pedraza Orozco",
+  "fecha_nacimiento": "1996-02-8",
+  "genero_id": 2,
+  "email": "Marce@correo.com",
+  "telefono": "3001234567",
+  "direccion": "Cra 25 # 10-15",
+  "password": "********"
+}
+```
+
+_Response body: 409 Conflict_
+
+![Evidencia](<HU-001/Caso 3/Captura de pantalla_12-11-2026_162854_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Ya existe un paciente registrado con el documento indicado",
+  "data": null,
+  "success": false
+}
+```
+
+#### CASO 4: Paciente menor de edad: sin tutor y con tutor vinculado
+
+**Resultado esperado:** 422 Unprocessable Content / 201 Created
+
+**Resultado obtenido:** 422 Unprocessable Content / 201 Created ✅
+
+##### Prueba 1 de 2
+
+_Menor de edad sin adulto responsable (tutor_id vacío)._
+
+**Endpoint:** `POST /api/v1/pacientes/`
+
+**Autenticación:** Sin encabezado `Authorization` (sin token)
+
+_Request body:_
+
+```json
+{
+  "tipo_documento_id": 1,
+  "numero_documento": "1098765435",
+  "nombres": "Laura",
+  "apellidos": "Gómez Ríos",
+  "fecha_nacimiento": "2025-04-12",
+  "genero_id": 2,
+  "email": "laura@correo.com",
+  "telefono": "3001234567",
+  "direccion": "Cra 27 # 10-15",
+  "password": "********",
+  "tutor_id": ""
+}
+```
+
+_Response body: 422 Unprocessable Content_
+
+![Evidencia](<HU-001/Caso 4/Captura de pantalla_12-11-2026_165049_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "El paciente menor de edad debe estar vinculado a un adulto responsable",
+  "data": null,
+  "success": false
+}
+```
+
+##### Prueba 2 de 2
+
+_Menor de edad vinculado a un tutor._
+
+**Endpoint:** `POST /api/v1/pacientes/`
+
+**Autenticación:** Sin encabezado `Authorization` (sin token)
+
+_Request body:_
+
+```json
+{
+  "tipo_documento_id": 1,
+  "numero_documento": "98765435",
+  "nombres": "Lalis",
+  "apellidos": "Gómez Ríos",
+  "fecha_nacimiento": "2025-04-12",
+  "genero_id": 2,
+  "email": "laura@correo.com",
+  "telefono": "3001234567",
+  "direccion": "Cra 27 # 10-15",
+  "password": "********",
+  "tutor_id": "10987776542"
+}
+```
+
+_Response body: 201 Created_
+
+![Evidencia](<HU-001/Caso 4/Captura de pantalla_12-11-2026_165125_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Operación exitosa: Registrar los datos de un paciente",
+  "data": {
+    "paciente_id": "9be8be86-1a81-45d2-9426-883c9af942d8",
+    "numero_documento": "98765435",
+    "nombres": "Lalis",
+    "apellidos": "Gómez Ríos",
+    "token_inicial": "eyJhbGciOi..."
+  },
+  "success": true
+}
+```
+
+#### CASO 5: Sin autenticación (401) y sin permisos (403)
+
+**Resultado esperado:** 401 Unauthorized / 403 Forbidden
+
+**Resultado obtenido:** 401 Unauthorized / 403 Forbidden ✅
+
+##### Prueba 1 de 2
+
+_Sin token de autenticación._
+
+**Endpoint:** `POST /api/v1/pacientes/`
+
+**Autenticación:** Sin encabezado `Authorization` (sin token)
+
+_Request body:_
+
+```json
+{
+  "tipo_documento_id": 1,
+  "numero_documento": "1098765466",
+  "nombres": "Laura",
+  "apellidos": "Gómez Ríos",
+  "fecha_nacimiento": "1995-04-12",
+  "genero_id": 2,
+  "email": "laura@correo.com",
+  "telefono": "3001234567",
+  "direccion": "Cra 27 # 10-15",
+  "password": "********",
+  "tutor_id": "1098776542"
+}
+```
+
+_Response body: 401 Unauthorized_
+
+![Evidencia](<HU-001/Caso 5/Captura de pantalla_12-11-2026_165910_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Token de autenticación inválido o ausente",
+  "data": null,
+  "success": false
+}
+```
+
+##### Prueba 2 de 2
+
+_Token sin permisos._
+
+**Endpoint:** `POST /api/v1/pacientes/`
+
+**Autenticación:** `Authorization: Bearer token_sin_permiso`
+
+_Request body:_
+
+```json
+{
+  "tipo_documento_id": 1,
+  "numero_documento": "10987654366",
+  "nombres": "Laura",
+  "apellidos": "Gómez Ríos",
+  "fecha_nacimiento": "1995-04-12",
+  "genero_id": 2,
+  "email": "laura@correo.com",
+  "telefono": "3001234567",
+  "direccion": "Cra 27 # 10-15",
+  "password": "********",
+  "tutor_id": "1098776542"
+}
+```
+
+_Response body: 403 Forbidden_
+
+![Evidencia](<HU-001/Caso 5/Captura de pantalla_12-11-2026_18235_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "No cuenta con los permisos necesarios para realizar esta acción",
+  "data": null,
+  "success": false
+}
+```
+
+#### CASO 6: Falla del servicio al registrar el paciente
+
+**Resultado esperado:** 503 Service Unavailable
+
+**Resultado obtenido:** 503 Service Unavailable ✅
+
+##### Prueba
+
+**Endpoint:** `POST /api/v1/pacientes/`
+
+**Autenticación:** `Authorization: Bearer swd4`
+
+_Request body:_
+
+```json
+{
+  "tipo_documento_id": 1,
+  "numero_documento": "9999999999",
+  "nombres": "Jimena",
+  "apellidos": "Gómez Ríos",
+  "fecha_nacimiento": "1995-04-12",
+  "genero_id": 2,
+  "email": "laura@correo.com",
+  "telefono": "3001234567",
+  "direccion": "Cra 27 # 10-15",
+  "password": "********",
+  "tutor_id": "1098776542"
+}
+```
+
+_Response body: 503 Service Unavailable_
+
+![Evidencia](<HU-001/Caso 6/Captura de pantalla_12-11-2026_17524_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "No fue posible registrar el paciente",
+  "data": null,
+  "success": false
+}
+```
+
+### 3.2. HU-002: Modificar los datos de contacto de un paciente
+
+**Endpoints:**
+
+- `PATCH /api/v1/pacientes/{paciente_id}/contacto`
+
+#### CASO 1: Actualización exitosa de los datos de contacto
+
+**Resultado esperado:** 200 OK
+
+**Resultado obtenido:** 200 OK ✅
+
+##### Prueba
+
+**Endpoint:** `PATCH /api/v1/pacientes/b3c1f1de-5a1e-4f0b-9d3a-2f7b1c9e8a10/contacto`
+
+**Autenticación:** `Authorization: Bearer dedfeefe`
+
+_Request body:_
+
+```json
+{
+  "email": "lalis@correo.com",
+  "telefono": "3003312213",
+  "direccion": "string"
+}
+```
+
+_Response body: 200 OK_
+
+![Evidencia](<HU-002/Caso 1/Captura de pantalla_14-11-2026_8113_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Operación exitosa: Modificar un contacto",
+  "data": {
+    "paciente_id": "b3c1f1de-5a1e-4f0b-9d3a-2f7b1c9e8a10",
+    "email": "lalis@correo.com",
+    "telefono": "3003312213",
+    "direccion": "Cra 27 # 10-15",
+    "fecha_actualizacion": "2026-11-14T08:10:12.538709"
+  },
+  "success": true
+}
+```
+
+#### CASO 2: Datos inválidos (correo electrónico sin formato válido)
+
+**Resultado esperado:** 400 Bad Request
+
+**Resultado obtenido:** 400 Bad Request ✅
+
+##### Prueba
+
+**Endpoint:** `PATCH /api/v1/pacientes/b3c1f1de-5a1e-4f0b-9d3a-2f7b1c9e8a10/contacto`
+
+**Autenticación:** `Authorization: Bearer dedfeefe`
+
+_Request body:_
+
+```json
+{
+  "email": "laliscorreo.com",
+  "telefono": "3003312213",
+  "direccion": "string"
+}
+```
+
+_Response body: 400 Bad Request_
+
+![Evidencia](<HU-002/Caso 2/Captura de pantalla_14-11-2026_81442_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Los datos o parámetros proporcionados son inválidos o faltan campos requeridos",
+  "data": null,
+  "success": false
+}
+```
+
+#### CASO 3: Paciente no encontrado
+
+**Resultado esperado:** 404 Not Found
+
+**Resultado obtenido:** 404 Not Found ✅
+
+##### Prueba
+
+_paciente_id = 1 (no existe)._
+
+**Endpoint:** `PATCH /api/v1/pacientes/1/contacto`
+
+**Autenticación:** `Authorization: Bearer dedfeefe`
+
+_Request body:_
+
+```json
+{
+  "email": "marta@orreo.com",
+  "telefono": "3098765432",
+  "direccion": "Cll 54 86-23"
+}
+```
+
+_Response body: 404 Not Found_
+
+![Evidencia](<HU-002/Caso 3/Captura de pantalla_14-11-2026_81714_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "No se encontró el paciente indicado",
+  "data": null,
+  "success": false
+}
+```
+
+#### CASO 4: Conflicto: el paciente ya tiene una dirección primaria de residencia
+
+**Resultado esperado:** 409 Conflict
+
+**Resultado obtenido:** 409 Conflict ✅
+
+##### Prueba
+
+**Endpoint:** `PATCH /api/v1/pacientes/b3c1f1de-5a1e-4f0b-9d3a-2f7b1c9e8a10/contacto`
+
+**Autenticación:** `Authorization: Bearer dedfeefe`
+
+_Request body:_
+
+```json
+{
+  "email": "user@example.com",
+  "telefono": "string",
+  "direccion": "Cra 27 # 10-15"
+}
+```
+
+_Response body: 409 Conflict_
+
+![Evidencia](<HU-002/Caso 4/Captura de pantalla_14-11-2026_82026_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "El paciente ya tiene una dirección primaria de residencia registrada",
+  "data": null,
+  "success": false
+}
+```
+
+#### CASO 5: Sin autenticación (401) y sin permisos (403)
+
+**Resultado esperado:** 401 Unauthorized / 403 Forbidden
+
+**Resultado obtenido:** 401 Unauthorized / 403 Forbidden ✅
+
+##### Prueba 1 de 2
+
+_Sin token de autenticación._
+
+**Endpoint:** `PATCH /api/v1/pacientes/b3c1f1de-5a1e-4f0b-9d3a-2f7b1c9e8a10/contacto`
+
+**Autenticación:** Sin encabezado `Authorization` (sin token)
+
+_Request body:_
+
+```json
+{
+  "email": "user@example.com",
+  "telefono": "3153045672",
+  "direccion": "string"
+}
+```
+
+_Response body: 401 Unauthorized_
+
+![Evidencia](<HU-002/Caso 5/Captura de pantalla_14-11-2026_82230_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Token de autenticación inválido o ausente",
+  "data": null,
+  "success": false
+}
+```
+
+##### Prueba 2 de 2
+
+_Token sin permisos._
+
+**Endpoint:** `PATCH /api/v1/pacientes/b3c1f1de-5a1e-4f0b-9d3a-2f7b1c9e8a10/contacto`
+
+**Autenticación:** `Authorization: Bearer token_sin_permiso`
+
+_Request body:_
+
+```json
+{
+  "email": "user@example.com",
+  "telefono": "3153045672",
+  "direccion": "string"
+}
+```
+
+_Response body: 403 Forbidden_
+
+![Evidencia](<HU-002/Caso 5/Captura de pantalla_14-11-2026_82312_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "No cuenta con permisos para esta operación",
+  "data": null,
+  "success": false
+}
+```
+
+#### CASO 6: Falla del servicio al actualizar los datos de contacto
+
+**Resultado esperado:** 503 Service Unavailable
+
+**Resultado obtenido:** 503 Service Unavailable ✅
+
+##### Prueba
+
+_paciente_id = falla-db (simula falla de base de datos)._
+
+**Endpoint:** `PATCH /api/v1/pacientes/falla-db/contacto`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "email": "user@example.com",
+  "telefono": "3153045672",
+  "direccion": "string"
+}
+```
+
+_Response body: 503 Service Unavailable_
+
+![Evidencia](<HU-002/Caso 6/Captura de pantalla_14-11-2026_82633_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "No fue posible actualizar los datos de contacto",
+  "data": null,
+  "success": false
+}
+```
+
+### 2.3. HU-005: Gestionar los contactos de emergencia del paciente
+
+**Endpoints:**
+
+- `PUT /api/v1/pacientes/{paciente_id}/contactos-emergencia`
+
+#### CASO 1: Registro exitoso de un contacto de emergencia
+
+**Resultado esperado:** 200 OK
+
+**Resultado obtenido:** 200 OK ✅
+
+##### Prueba
+
+**Endpoint:** `PUT /api/v1/pacientes/b3c1f1de-5a1e-4f0b-9d3a-2f7b1c9e8a10/contactos-emergencia`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "contactos": [
+    {
+      "nombre": "Marge",
+      "parentesco": "Madre",
+      "telefono": "3012366234"
+    }
+  ]
+}
+```
+
+_Response body: 200 OK_
+
+![Evidencia](<HU-005/Caso 1/Captura de pantalla_15-11-2026_124119_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Operación exitosa: Gestionar los contactos de emergencia del paciente",
+  "data": {
+    "paciente_id": "b3c1f1de-5a1e-4f0b-9d3a-2f7b1c9e8a10",
+    "total_contactos": 1,
+    "contactos": [
+      {
+        "contacto_id": 501,
+        "nombre": "Marge",
+        "parentesco": "Madre",
+        "telefono": "3012366234"
+      }
+    ]
+  },
+  "success": true
+}
+```
+
+#### CASO 2: Datos inválidos (nombre del contacto vacío)
+
+**Resultado esperado:** 400 Bad Request
+
+**Resultado obtenido:** 400 Bad Request ✅
+
+##### Prueba
+
+**Endpoint:** `PUT /api/v1/pacientes/b3c1f1de-5a1e-4f0b-9d3a-2f7b1c9e8a10/contactos-emergencia`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "contactos": [
+    {
+      "nombre": "",
+      "parentesco": "Madre",
+      "telefono": "3012366234"
+    }
+  ]
+}
+```
+
+_Response body: 400 Bad Request_
+
+![Evidencia](<HU-005/Caso 2/Captura de pantalla_15-11-2026_124223_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "El campo 'nombre' es obligatorio o muy corto",
+  "data": null,
+  "success": false
+}
+```
+
+#### CASO 3: Se supera el número máximo de contactos permitidos
+
+**Resultado esperado:** 422 Unprocessable Content
+
+**Resultado obtenido:** 422 Unprocessable Content ✅
+
+##### Prueba
+
+_Se envían 3 contactos._
+
+**Endpoint:** `PUT /api/v1/pacientes/b3c1f1de-5a1e-4f0b-9d3a-2f7b1c9e8a10/contactos-emergencia`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "contactos": [
+    {
+      "nombre": "Marge",
+      "parentesco": "Madre",
+      "telefono": "3012366234"
+    },
+    {
+      "nombre": "Homer",
+      "parentesco": "Padre",
+      "telefono": "3002366234"
+    },
+    {
+      "nombre": "Bart",
+      "parentesco": "Hermano",
+      "telefono": "3022366234"
+    }
+  ]
+}
+```
+
+_Response body: 422 Unprocessable Content_
+
+![Evidencia](<HU-005/Caso 3/Captura de pantalla_15-11-2026_124425_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Se superó el número máximo de contactos de emergencia permitidos",
+  "data": null,
+  "success": false
+}
+```
+
+#### CASO 4: Teléfono del contacto con formato inválido
+
+**Resultado esperado:** 400 Bad Request
+
+**Resultado obtenido:** 400 Bad Request ✅
+
+##### Prueba
+
+**Endpoint:** `PUT /api/v1/pacientes/b3c1f1de-5a1e-4f0b-9d3a-2f7b1c9e8a10/contactos-emergencia`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "contactos": [
+    {
+      "nombre": "Marge",
+      "parentesco": "Madre",
+      "telefono": "mnh"
+    }
+  ]
+}
+```
+
+_Response body: 400 Bad Request_
+
+![Evidencia](<HU-005/Caso 4/Captura de pantalla_15-11-2026_124529_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "El teléfono del contacto no tiene un formato válido",
+  "data": null,
+  "success": false
+}
+```
+
+#### CASO 5: Sin autenticación (token inválido o ausente)
+
+**Resultado esperado:** 401 Unauthorized / 401 Unauthorized
+
+**Resultado obtenido:** 401 Unauthorized / 401 Unauthorized ✅
+
+##### Prueba 1 de 2
+
+_Sin token de autenticación (primera ejecución)._
+
+**Endpoint:** `PUT /api/v1/pacientes/b3c1f1de-5a1e-4f0b-9d3a-2f7b1c9e8a10/contactos-emergencia`
+
+**Autenticación:** Sin encabezado `Authorization` (sin token)
+
+_Request body:_
+
+```json
+{
+  "contactos": [
+    {
+      "nombre": "Marge",
+      "parentesco": "Madre",
+      "telefono": "3012366234"
+    }
+  ]
+}
+```
+
+_Response body: 401 Unauthorized_
+
+![Evidencia](<HU-005/Caso 5/Captura de pantalla_15-11-2026_124618_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Token de autenticación inválido o ausente",
+  "data": null,
+  "success": false
+}
+```
+
+##### Prueba 2 de 2
+
+_Sin token de autenticación (segunda ejecución)._
+
+**Endpoint:** `PUT /api/v1/pacientes/b3c1f1de-5a1e-4f0b-9d3a-2f7b1c9e8a10/contactos-emergencia`
+
+**Autenticación:** Sin encabezado `Authorization` (sin token)
+
+_Request body:_
+
+```json
+{
+  "contactos": [
+    {
+      "nombre": "Marge",
+      "parentesco": "Madre",
+      "telefono": "3012366234"
+    }
+  ]
+}
+```
+
+_Response body: 401 Unauthorized_
+
+![Evidencia](<HU-005/Caso 5/Captura de pantalla_15-11-2026_124657_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Token de autenticación inválido o ausente",
+  "data": null,
+  "success": false
+}
+```
+
+#### CASO 6: Falla del servicio al registrar los contactos
+
+**Resultado esperado:** 503 Service Unavailable
+
+**Resultado obtenido:** 503 Service Unavailable ✅
+
+##### Prueba
+
+_paciente_id = falla-db (simula falla de base de datos)._
+
+**Endpoint:** `PUT /api/v1/pacientes/falla-db/contactos-emergencia`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "contactos": [
+    {
+      "nombre": "Marge",
+      "parentesco": "Madre",
+      "telefono": "3012366234"
+    }
+  ]
+}
+```
+
+_Response body: 503 Service Unavailable_
+
+![Evidencia](<HU-005/Caso 6/Captura de pantalla_15-11-2026_124756_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "No fue posible registrar los contactos de emergencia",
+  "data": null,
+  "success": false
+}
+```
+
+### 2.4. HU-006: Crear el perfil de un profesional de la salud y validar su licencia (RETHUS)
+
+**Endpoints:**
+
+- `POST /api/v1/profesionales/`
+- `POST /api/v1/profesionales/{profesional_id}/validacion-rethus`
+
+#### CASO 1: Creación exitosa del perfil del profesional
+
+**Resultado esperado:** 201 Created
+
+**Resultado obtenido:** 201 Created ✅
+
+##### Prueba
+
+**Endpoint:** `POST /api/v1/profesionales/`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "tipo_documento_id": 1,
+  "numero_documento": "1098776652",
+  "nombres": "Carlos",
+  "apellidos": "Jaimes",
+  "tarjeta_profesional": "TP-123856",
+  "especialidad_id": 4,
+  "email": "carlos.jaimes@clinica.com"
+}
+```
+
+_Response body: 201 Created_
+
+![Evidencia](<HU-006/Caso 1/Captura de pantalla_15-11-2026_144414_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Operación exitosa: Crear un perfil de un profesional de la salud",
+  "data": {
+    "profesional_id": "2bae0a8e-c92a-4bd4-854c-6f59405670c6",
+    "usuario_creado": true,
+    "estado": "PENDIENTE_VALIDACION"
+  },
+  "success": true
+}
+```
+
+#### CASO 2: Validación RETHUS exitosa (profesional habilitado)
+
+**Resultado esperado:** 200 OK
+
+**Resultado obtenido:** 200 OK ✅
+
+##### Prueba
+
+**Endpoint:** `POST /api/v1/profesionales/7d2e9a40-1c11-4a3e-8f55-0e2b7c6d1a22/validacion-rethus`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "numero_documento": "91234567",
+  "tarjeta_profesional": "TP-123456"
+}
+```
+
+_Response body: 200 OK_
+
+![Evidencia](<HU-006/Caso 2/Captura de pantalla_15-11-2026_144942_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Operación exitosa: Validar la licencia médica del profesional (RETHUS)",
+  "data": {
+    "profesional_id": "7d2e9a40-1c11-4a3e-8f55-0e2b7c6d1a22",
+    "estado_rethus": "HABILITADO",
+    "codigo_verificacion": "RTH-889900",
+    "activo": true
+  },
+  "success": true
+}
+```
+
+#### CASO 3: Datos inválidos (número de documento vacío)
+
+**Resultado esperado:** 400 Bad Request
+
+**Resultado obtenido:** 400 Bad Request ✅
+
+##### Prueba
+
+**Endpoint:** `POST /api/v1/profesionales/`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "tipo_documento_id": 1,
+  "numero_documento": "",
+  "nombres": "Carlos",
+  "apellidos": "Jaimes",
+  "tarjeta_profesional": "TP-123856",
+  "especialidad_id": 4,
+  "email": "carlos.jaimes@clinica.com"
+}
+```
+
+_Response body: 400 Bad Request_
+
+![Evidencia](<HU-006/Caso 3/Captura de pantalla_15-11-2026_14516_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "El campo 'numero_documento' es obligatorio o muy corto",
+  "data": null,
+  "success": false
+}
+```
+
+#### CASO 4: Profesional no habilitado en RETHUS
+
+**Resultado esperado:** 422 Unprocessable Content
+
+**Resultado obtenido:** 422 Unprocessable Content ✅
+
+##### Prueba
+
+**Endpoint:** `POST /api/v1/profesionales/7d2e9a40-1c11-4a3e-8f55-0e2b7c6d1a22/validacion-rethus`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "numero_documento": "91234567",
+  "tarjeta_profesional": "TP-INHABILITADA"
+}
+```
+
+_Response body: 422 Unprocessable Content_
+
+![Evidencia](<HU-006/Caso 4/Captura de pantalla_15-11-2026_145711_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "El profesional no se encuentra habilitado en RETHUS",
+  "data": null,
+  "success": false
+}
+```
+
+#### CASO 5: Conflicto: tarjeta profesional ya registrada
+
+**Resultado esperado:** 409 Conflict
+
+**Resultado obtenido:** 409 Conflict ✅
+
+##### Prueba
+
+**Endpoint:** `POST /api/v1/profesionales/`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "tipo_documento_id": 8,
+  "numero_documento": "1098776651",
+  "nombres": "Carlos",
+  "apellidos": "Jaimes",
+  "tarjeta_profesional": "TP-223856",
+  "especialidad_id": 4,
+  "email": "carlos.jaimes@clinica.com"
+}
+```
+
+_Response body: 409 Conflict_
+
+![Evidencia](<HU-006/Caso 5/Captura de pantalla_15-11-2026_145331_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Ya existe un profesional con esa tarjeta profesional",
+  "data": null,
+  "success": false
+}
+```
+
+#### CASO 6: Sin autenticación (401) y sin permisos (403)
+
+**Resultado esperado:** 401 Unauthorized / 403 Forbidden
+
+**Resultado obtenido:** 401 Unauthorized / 403 Forbidden ✅
+
+##### Prueba 1 de 2
+
+_Sin token de autenticación._
+
+**Endpoint:** `POST /api/v1/profesionales/`
+
+**Autenticación:** Sin encabezado `Authorization` (sin token)
+
+_Request body:_
+
+```json
+{
+  "tipo_documento_id": 8,
+  "numero_documento": "10987766521",
+  "nombres": "Carlos",
+  "apellidos": "Jaimes",
+  "tarjeta_profesional": "TP-523856",
+  "especialidad_id": 4,
+  "email": "carlos.jaimes@clinica.com"
+}
+```
+
+_Response body: 401 Unauthorized_
+
+![Evidencia](<HU-006/Caso 6/Captura de pantalla_15-11-2026_145822_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Token de autenticación inválido o ausente",
+  "data": null,
+  "success": false
+}
+```
+
+##### Prueba 2 de 2
+
+_Token sin permisos._
+
+**Endpoint:** `POST /api/v1/profesionales/`
+
+**Autenticación:** `Authorization: Bearer token_sin_permiso`
+
+_Request body:_
+
+```json
+{
+  "tipo_documento_id": 8,
+  "numero_documento": "10987766521",
+  "nombres": "Carlos",
+  "apellidos": "Jaimes",
+  "tarjeta_profesional": "TP-523856",
+  "especialidad_id": 4,
+  "email": "carlos.jaimes@clinica.com"
+}
+```
+
+_Response body: 403 Forbidden_
+
+![Evidencia](<HU-006/Caso 6/Captura de pantalla_15-11-2026_145929_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "No cuenta con permisos para esta operación",
+  "data": null,
+  "success": false
+}
+```
+
+#### CASO 7: Falla del servicio al registrar el profesional y al consultar RETHUS
+
+**Resultado esperado:** 503 Service Unavailable / 503 Service Unavailable
+
+**Resultado obtenido:** 503 Service Unavailable / 503 Service Unavailable ✅
+
+##### Prueba 1 de 2
+
+_Falla al registrar el profesional._
+
+**Endpoint:** `POST /api/v1/profesionales/`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "tipo_documento_id": 8,
+  "numero_documento": "99999999",
+  "nombres": "Carlos",
+  "apellidos": "Jaimes",
+  "tarjeta_profesional": "TP-523856",
+  "especialidad_id": 4,
+  "email": "carlos.jaimes@clinica.com"
+}
+```
+
+_Response body: 503 Service Unavailable_
+
+![Evidencia](<HU-006/Caso 7/Captura de pantalla_15-11-2026_1521_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "No fue posible registrar el profesional",
+  "data": null,
+  "success": false
+}
+```
+
+##### Prueba 2 de 2
+
+_profesional_id = falla-externa (simula falla del servicio RETHUS)._
+
+**Endpoint:** `POST /api/v1/profesionales/falla-externa/validacion-rethus`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "numero_documento": "169877654",
+  "tarjeta_profesional": "TP-45666"
+}
+```
+
+_Response body: 503 Service Unavailable_
+
+![Evidencia](<HU-006/Caso 7/Captura de pantalla_15-11-2026_15330_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "No fue posible consultar el servicio RETHUS",
+  "data": null,
+  "success": false
+}
+```
+
+### 2.5. HU-007: Asignar sedes y definir la jornada laboral de un profesional
+
+**Endpoints:**
+
+- `POST /api/v1/profesionales/{profesional_id}/sedes`
+- `PUT /api/v1/profesionales/{profesional_id}/jornada-laboral`
+
+#### CASO 1: Asignación exitosa de una sede al profesional
+
+**Resultado esperado:** 201 Created
+
+**Resultado obtenido:** 201 Created ✅
+
+##### Prueba
+
+**Endpoint:** `POST /api/v1/profesionales/7d2e9a40-1c11-4a3e-8f55-0e2b7c6d1a22/sedes`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "sede_id": 3
+}
+```
+
+_Response body: 201 Created_
+
+![Evidencia](<HU-007/Caso 1/Captura de pantalla_19-11-2026_114853_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Operación exitosa: Asignar sedes/consultorios al profesional",
+  "data": {
+    "profesional_id": "7d2e9a40-1c11-4a3e-8f55-0e2b7c6d1a22",
+    "sede_id": 3,
+    "asignada": true
+  },
+  "success": true
+}
+```
+
+#### CASO 2: Definición exitosa de la jornada laboral
+
+**Resultado esperado:** 200 OK
+
+**Resultado obtenido:** 200 OK ✅
+
+##### Prueba
+
+**Endpoint:** `PUT /api/v1/profesionales/7d2e9a40-1c11-4a3e-8f55-0e2b7c6d1a22/jornada-laboral`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "bloques": [
+    {
+      "dia_semana": 1,
+      "hora_inicio": "7:00",
+      "hora_fin": "12:00"
+    }
+  ]
+}
+```
+
+_Response body: 200 OK_
+
+![Evidencia](<HU-007/Caso 2/Captura de pantalla_19-11-2026_115937_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Operación exitosa: Definir una jornada laboral",
+  "data": {
+    "profesional_id": "7d2e9a40-1c11-4a3e-8f55-0e2b7c6d1a22",
+    "horas_semanales": 5,
+    "agenda_notificada": true
+  },
+  "success": true
+}
+```
+
+#### CASO 3: Formato de hora inválido
+
+**Resultado esperado:** 422 Unprocessable Content
+
+**Resultado obtenido:** 422 Unprocessable Content ✅
+
+##### Prueba
+
+**Endpoint:** `PUT /api/v1/profesionales/7d2e9a40-1c11-4a3e-8f55-0e2b7c6d1a22/jornada-laboral`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "bloques": [
+    {
+      "dia_semana": 1,
+      "hora_inicio": "fsgrh",
+      "hora_fin": "12:00"
+    }
+  ]
+}
+```
+
+_Response body: 422 Unprocessable Content_
+
+![Evidencia](<HU-007/Caso 3/Captura de pantalla_19-11-2026_115847_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Formato de hora inválido, use HH:MM",
+  "data": null,
+  "success": false
+}
+```
+
+#### CASO 4: Turno que supera las 12 horas continuas permitidas
+
+**Resultado esperado:** 422 Unprocessable Content
+
+**Resultado obtenido:** 422 Unprocessable Content ✅
+
+##### Prueba
+
+**Endpoint:** `PUT /api/v1/profesionales/7d2e9a40-1c11-4a3e-8f55-0e2b7c6d1a22/jornada-laboral`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "bloques": [
+    {
+      "dia_semana": 1,
+      "hora_inicio": "7:00",
+      "hora_fin": "22:00"
+    }
+  ]
+}
+```
+
+_Response body: 422 Unprocessable Content_
+
+![Evidencia](<HU-007/Caso 4/Captura de pantalla_19-11-2026_12010_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "El turno supera las 12 horas continuas permitidas",
+  "data": null,
+  "success": false
+}
+```
+
+#### CASO 5: Profesional que supera el máximo de 160 horas mensuales
+
+**Resultado esperado:** 422 Unprocessable Content
+
+**Resultado obtenido:** 422 Unprocessable Content ✅
+
+##### Prueba
+
+_Se envían varios bloques repetidos (dia_semana 1, 7:00 a 17:00)._
+
+**Endpoint:** `PUT /api/v1/profesionales/7d2e9a40-1c11-4a3e-8f55-0e2b7c6d1a22/jornada-laboral`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "bloques": [
+    {
+      "dia_semana": 1,
+      "hora_inicio": "7:00",
+      "hora_fin": "17:00"
+    },
+    {
+      "dia_semana": 1,
+      "hora_inicio": "7:00",
+      "hora_fin": "17:00"
+    },
+    {
+      "dia_semana": 1,
+      "hora_inicio": "7:00",
+      "hora_fin": "17:00"
+    },
+    {
+      "dia_semana": 1,
+      "hora_inicio": "7:00",
+      "hora_fin": "17:00"
+    }
+  ]
+}
+```
+
+_Response body: 422 Unprocessable Content_
+
+![Evidencia](<HU-007/Caso 5/Captura de pantalla_19-11-2026_12052_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "El profesional supera el máximo de 160 horas mensuales",
+  "data": null,
+  "success": false
+}
+```
+
+#### CASO 6: Sin permisos (403) y sin autenticación (401)
+
+**Resultado esperado:** 403 Forbidden / 401 Unauthorized
+
+**Resultado obtenido:** 403 Forbidden / 401 Unauthorized ✅
+
+##### Prueba 1 de 2
+
+_Mismo body del Caso 5._
+
+**Endpoint:** `PUT /api/v1/profesionales/7d2e9a40-1c11-4a3e-8f55-0e2b7c6d1a22/jornada-laboral`
+
+**Autenticación:** (no visible en la captura)
+
+_Request body:_
+
+```json
+{
+  "bloques": [
+    {
+      "dia_semana": 1,
+      "hora_inicio": "7:00",
+      "hora_fin": "17:00"
+    },
+    {
+      "dia_semana": 1,
+      "hora_inicio": "7:00",
+      "hora_fin": "17:00"
+    },
+    {
+      "dia_semana": 1,
+      "hora_inicio": "7:00",
+      "hora_fin": "17:00"
+    },
+    {
+      "dia_semana": 1,
+      "hora_inicio": "7:00",
+      "hora_fin": "17:00"
+    }
+  ]
+}
+```
+
+_Response body: 403 Forbidden_
+
+![Evidencia](<HU-007/Caso 6/Captura de pantalla_19-11-2026_12511_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "No cuenta con permisos para esta operación",
+  "data": null,
+  "success": false
+}
+```
+
+##### Prueba 2 de 2
+
+_Mismo body del Caso 5._
+
+**Endpoint:** `PUT /api/v1/profesionales/7d2e9a40-1c11-4a3e-8f55-0e2b7c6d1a22/jornada-laboral`
+
+**Autenticación:** Sin encabezado `Authorization` (sin token)
+
+_Request body:_
+
+```json
+{
+  "bloques": [
+    {
+      "dia_semana": 1,
+      "hora_inicio": "7:00",
+      "hora_fin": "17:00"
+    },
+    {
+      "dia_semana": 1,
+      "hora_inicio": "7:00",
+      "hora_fin": "17:00"
+    },
+    {
+      "dia_semana": 1,
+      "hora_inicio": "7:00",
+      "hora_fin": "17:00"
+    },
+    {
+      "dia_semana": 1,
+      "hora_inicio": "7:00",
+      "hora_fin": "17:00"
+    }
+  ]
+}
+```
+
+_Response body: 401 Unauthorized_
+
+![Evidencia](<HU-007/Caso 6/Captura de pantalla_19-11-2026_12532_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Token de autenticación inválido o ausente",
+  "data": null,
+  "success": false
+}
+```
+
+#### CASO 7: Falla del servicio al registrar la asignación o la jornada
+
+**Resultado esperado:** 503 Service Unavailable
+
+**Resultado obtenido:** 503 Service Unavailable ✅
+
+##### Prueba
+
+_profesional_id = falla-db (simula falla de base de datos)._
+
+**Endpoint:** `PUT /api/v1/profesionales/falla-db/jornada-laboral`
+
+**Autenticación:** (no visible en la captura)
+
+_Request body:_
+
+```json
+(ver captura)
+```
+
+_Response body: 503 Service Unavailable_
+
+![Evidencia](<HU-007/Caso 7/Captura de pantalla_19-11-2026_12632_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "No fue posible registrar la asignación o la jornada del profesional",
+  "data": null,
+  "success": false
+}
+```
+
+### 2.6. HU-009: Crear especialidades y asociar códigos CUPS
+
+**Endpoints:**
+
+- `POST /api/v1/especialidades/`
+- `POST /api/v1/especialidades/{especialidad_id}/cups`
+
+#### CASO 1: Creación exitosa de una especialidad
+
+**Resultado esperado:** 201 Created
+
+**Resultado obtenido:** 201 Created ✅
+
+##### Prueba
+
+**Endpoint:** `POST /api/v1/especialidades/`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "nombre": "Cardiología",
+  "descripcion": "Atención cardiovascular",
+  "alta_complejidad": true
+}
+```
+
+_Response body: 201 Created_
+
+![Evidencia](<HU-009/Caso 1/Captura de pantalla_19-11-2026_141145_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Operación exitosa: Crear una nueva especialidad",
+  "data": {
+    "especialidad_id": 11,
+    "nombre": "Cardiología"
+  },
+  "success": true
+}
+```
+
+#### CASO 2: Asociación exitosa de códigos CUPS a la especialidad
+
+**Resultado esperado:** 201 Created
+
+**Resultado obtenido:** 201 Created ✅
+
+##### Prueba
+
+**Endpoint:** `POST /api/v1/especialidades/11/cups`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "codigos_cups": ["890281", "890381"]
+}
+```
+
+_Response body: 201 Created_
+
+![Evidencia](<HU-009/Caso 2/Captura de pantalla_19-11-2026_141418_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Operación exitosa: Asociar el código CUPS correspondiente",
+  "data": {
+    "especialidad_id": 11,
+    "total_codigos": 2,
+    "codigos_cups": ["890281", "890381"]
+  },
+  "success": true
+}
+```
+
+#### CASO 3: Datos inválidos (nombre vacío y código CUPS con tipo incorrecto)
+
+**Resultado esperado:** 400 Bad Request / 400 Bad Request
+
+**Resultado obtenido:** 400 Bad Request / 400 Bad Request ✅
+
+##### Prueba 1 de 2
+
+_Nombre de la especialidad vacío._
+
+**Endpoint:** `POST /api/v1/especialidades/`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "nombre": "",
+  "descripcion": "Atención cardiovascular",
+  "alta_complejidad": true
+}
+```
+
+_Response body: 400 Bad Request_
+
+![Evidencia](<HU-009/Caso 3/Captura de pantalla_19-11-2026_141533_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "El campo 'nombre' es obligatorio o muy corto",
+  "data": null,
+  "success": false
+}
+```
+
+##### Prueba 2 de 2
+
+_Un código CUPS enviado como número en lugar de texto._
+
+**Endpoint:** `POST /api/v1/especialidades/11/cups`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "codigos_cups": ["890281", 1223]
+}
+```
+
+_Response body: 400 Bad Request_
+
+![Evidencia](<HU-009/Caso 3/Captura de pantalla_19-11-2026_14166_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Error en el campo '1': Input should be a valid string",
+  "data": null,
+  "success": false
+}
+```
+
+#### CASO 4: Conflicto: especialidad con nombre ya existente
+
+**Resultado esperado:** 409 Conflict
+
+**Resultado obtenido:** 409 Conflict ✅
+
+##### Prueba
+
+**Endpoint:** `POST /api/v1/especialidades/`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "nombre": "Cardiología",
+  "descripcion": "Atención cardiovascular",
+  "alta_complejidad": true
+}
+```
+
+_Response body: 409 Conflict_
+
+![Evidencia](<HU-009/Caso 4/Captura de pantalla_19-11-2026_141721_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Ya existe una especialidad con ese nombre",
+  "data": null,
+  "success": false
+}
+```
+
+#### CASO 5: Códigos CUPS inexistentes o no vigentes
+
+**Resultado esperado:** 422 Unprocessable Content
+
+**Resultado obtenido:** 422 Unprocessable Content ✅
+
+##### Prueba
+
+**Endpoint:** `POST /api/v1/especialidades/11/cups`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "codigos_cups": ["1223"]
+}
+```
+
+_Response body: 422 Unprocessable Content_
+
+![Evidencia](<HU-009/Caso 5/Captura de pantalla_19-11-2026_142027_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Uno o más códigos CUPS no existen o no están vigentes",
+  "data": null,
+  "success": false
+}
+```
+
+#### CASO 6: Sin permisos (403) y sin autenticación (401)
+
+**Resultado esperado:** 403 Forbidden / 401 Unauthorized
+
+**Resultado obtenido:** 403 Forbidden / 401 Unauthorized ✅
+
+##### Prueba 1 de 2
+
+_Token sin permisos._
+
+**Endpoint:** `POST /api/v1/especialidades/11/cups`
+
+**Autenticación:** `Authorization: Bearer token_sin_permiso`
+
+_Request body:_
+
+```json
+{
+  "codigos_cups": ["890281", "890381"]
+}
+```
+
+_Response body: 403 Forbidden_
+
+![Evidencia](<HU-009/Caso 6/Captura de pantalla_19-11-2026_142126_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "No cuenta con permisos para esta operación",
+  "data": null,
+  "success": false
+}
+```
+
+##### Prueba 2 de 2
+
+_Sin token de autenticación._
+
+**Endpoint:** `POST /api/v1/especialidades/`
+
+**Autenticación:** Sin encabezado `Authorization` (sin token)
+
+_Request body:_
+
+```json
+{
+  "nombre": "Trauma",
+  "descripcion": "Atención general",
+  "alta_complejidad": true
+}
+```
+
+_Response body: 401 Unauthorized_
+
+![Evidencia](<HU-009/Caso 6/Captura de pantalla_19-11-2026_14228_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Token de autenticación inválido o ausente",
+  "data": null,
+  "success": false
+}
+```
+
+#### CASO 7: Falla del servicio al asociar CUPS y al crear la especialidad
+
+**Resultado esperado:** 503 Service Unavailable / 503 Service Unavailable
+
+**Resultado obtenido:** 503 Service Unavailable / 503 Service Unavailable ✅
+
+##### Prueba 1 de 2
+
+_especialidad_id = 99999999 (simula falla del servicio)._
+
+**Endpoint:** `POST /api/v1/especialidades/99999999/cups`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "codigos_cups": ["890281", "890381"]
+}
+```
+
+_Response body: 503 Service Unavailable_
+
+![Evidencia](<HU-009/Caso 7/Captura de pantalla_19-11-2026_143736_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "No fue posible registrar la especialidad",
+  "data": null,
+  "success": false
+}
+```
+
+##### Prueba 2 de 2
+
+_Falla al registrar la especialidad._
+
+**Endpoint:** `POST /api/v1/especialidades/`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "nombre": "(ver captura)",
+  "descripcion": "Atención cardiovascular",
+  "alta_complejidad": true
+}
+```
+
+_Response body: 503 Service Unavailable_
+
+![Evidencia](<HU-009/Caso 7/Captura de pantalla_19-11-2026_144259_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "No fue posible registrar la especialidad",
+  "data": null,
+  "success": false
+}
+```
+
+### 2.7. HU-010: Parametrizar duración base, requisitos previos y tarifa base de una especialidad
+
+**Endpoints:**
+
+- `PUT /api/v1/especialidades/{especialidad_id}/duracion-base`
+- `PUT /api/v1/especialidades/{especialidad_id}/requisitos-previos`
+- `PUT /api/v1/especialidades/{especialidad_id}/tarifa-base`
+
+#### CASO 1: Definición exitosa de la duración base de la cita
+
+**Resultado esperado:** 200 OK
+
+**Resultado obtenido:** 200 OK ✅
+
+##### Prueba
+
+**Endpoint:** `PUT /api/v1/especialidades/1/duracion-base`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "minutos": 40
+}
+```
+
+_Response body: 200 OK_
+
+![Evidencia](<HU-0010/Caso 1/Captura de pantalla_22-11-2026_8508_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Operación exitosa: Definir la duración base de la cita por especialidad",
+  "data": {
+    "especialidad_id": 1,
+    "duracion_base_minutos": 40
+  },
+  "success": true
+}
+```
+
+#### CASO 2: Parametrización exitosa de requisitos previos
+
+**Resultado esperado:** 200 OK
+
+**Resultado obtenido:** 200 OK ✅
+
+##### Prueba
+
+**Endpoint:** `PUT /api/v1/especialidades/1/requisitos-previos`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "texto": "Asistir con 8 horas de ayuno y traer exámenes previos."
+}
+```
+
+_Response body: 200 OK_
+
+![Evidencia](<HU-0010/Caso 2/Captura de pantalla_22-11-2026_85145_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Operación exitosa: Parametrizar requisitos previos o preparación",
+  "data": {
+    "especialidad_id": 1,
+    "requisitos_registrados": true
+  },
+  "success": true
+}
+```
+
+#### CASO 3: Establecimiento exitoso de la tarifa base
+
+**Resultado esperado:** 200 OK
+
+**Resultado obtenido:** 200 OK ✅
+
+##### Prueba
+
+**Endpoint:** `PUT /api/v1/especialidades/1/tarifa-base`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "valor": 35000,
+  "moneda": "COP"
+}
+```
+
+_Response body: 200 OK_
+
+![Evidencia](<HU-0010/Caso 3/Captura de pantalla_22-11-2026_85320_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Operación exitosa: Establecer una tarifa base para el copago",
+  "data": {
+    "especialidad_id": 1,
+    "tarifa_base": 35000,
+    "moneda": "COP"
+  },
+  "success": true
+}
+```
+
+#### CASO 4: Datos inválidos en la duración base (JSON mal formado y valor no numérico)
+
+**Resultado esperado:** 400 Bad Request / 400 Bad Request
+
+**Resultado obtenido:** 400 Bad Request / 400 Bad Request ✅
+
+##### Prueba 1 de 2
+
+_JSON mal formado: el campo minutos queda sin valor._
+
+**Endpoint:** `PUT /api/v1/especialidades/1/duracion-base`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "minutos":
+}
+```
+
+_Response body: 400 Bad Request_
+
+![Evidencia](<HU-0010/Caso 4/Captura de pantalla_22-11-2026_85459_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Error en el campo '16': JSON decode error",
+  "data": null,
+  "success": false
+}
+```
+
+##### Prueba 2 de 2
+
+_Valor de texto en un campo entero._
+
+**Endpoint:** `PUT /api/v1/especialidades/1/duracion-base`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "minutos": "mnhg"
+}
+```
+
+_Response body: 400 Bad Request_
+
+![Evidencia](<HU-0010/Caso 4/Captura de pantalla_22-11-2026_85522_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Error en el campo 'minutos': Input should be a valid integer, unable to parse string as an integer",
+  "data": null,
+  "success": false
+}
+```
+
+#### CASO 5: Duración inferior al mínimo para consultas de primera vez de alta complejidad
+
+**Resultado esperado:** 422 Unprocessable Content
+
+**Resultado obtenido:** 422 Unprocessable Content ✅
+
+##### Prueba
+
+**Endpoint:** `PUT /api/v1/especialidades/4/duracion-base`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "minutos": 10
+}
+```
+
+_Response body: 422 Unprocessable Content_
+
+![Evidencia](<HU-0010/Caso 5/Captura de pantalla_22-11-2026_85714_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "La duración mínima para consultas de primera vez de alta complejidad es 40 minutos",
+  "data": null,
+  "success": false
+}
+```
+
+#### CASO 6: Tarifa base inválida (cero y negativa)
+
+**Resultado esperado:** 422 Unprocessable Content / 422 Unprocessable Content
+
+**Resultado obtenido:** 422 Unprocessable Content / 422 Unprocessable Content ✅
+
+##### Prueba 1 de 2
+
+_Valor igual a cero._
+
+**Endpoint:** `PUT /api/v1/especialidades/1/tarifa-base`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "valor": 0,
+  "moneda": "COP"
+}
+```
+
+_Response body: 422 Unprocessable Content_
+
+![Evidencia](<HU-0010/Caso 6/Captura de pantalla_22-11-2026_85821_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "La tarifa base debe ser mayor a cero",
+  "data": null,
+  "success": false
+}
+```
+
+##### Prueba 2 de 2
+
+_Valor negativo._
+
+**Endpoint:** `PUT /api/v1/especialidades/1/tarifa-base`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "valor": -98000,
+  "moneda": "COP"
+}
+```
+
+_Response body: 422 Unprocessable Content_
+
+![Evidencia](<HU-0010/Caso 6/Captura de pantalla_22-11-2026_85843_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "La tarifa base debe ser mayor a cero",
+  "data": null,
+  "success": false
+}
+```
+
+#### CASO 7: Sin autenticación (401) y sin permisos (403)
+
+**Resultado esperado:** 401 Unauthorized / 403 Forbidden
+
+**Resultado obtenido:** 401 Unauthorized / 403 Forbidden ✅
+
+##### Prueba 1 de 2
+
+_Sin token de autenticación._
+
+**Endpoint:** `PUT /api/v1/especialidades/1/duracion-base`
+
+**Autenticación:** Sin encabezado `Authorization` (sin token)
+
+_Request body:_
+
+```json
+{
+  "minutos": 40
+}
+```
+
+_Response body: 401 Unauthorized_
+
+![Evidencia](<HU-0010/Caso 7/Captura de pantalla_22-11-2026_84619_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Token de autenticación inválido o ausente",
+  "data": null,
+  "success": false
+}
+```
+
+##### Prueba 2 de 2
+
+_Token sin permisos._
+
+**Endpoint:** `PUT /api/v1/especialidades/1/duracion-base`
+
+**Autenticación:** `Authorization: Bearer token_sin_permiso`
+
+_Request body:_
+
+```json
+{
+  "minutos": 40
+}
+```
+
+_Response body: 403 Forbidden_
+
+![Evidencia](<HU-0010/Caso 7/Captura de pantalla_22-11-2026_84642_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "No cuenta con permisos para esta operación",
+  "data": null,
+  "success": false
+}
+```
+
+#### CASO 8: Falla del servicio al actualizar los parámetros de la especialidad
+
+**Resultado esperado:** 503 Service Unavailable
+
+**Resultado obtenido:** 503 Service Unavailable ✅
+
+##### Prueba
+
+_especialidad_id = 99999999 (simula falla del servicio)._
+
+**Endpoint:** `PUT /api/v1/especialidades/99999999/duracion-base`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "minutos": 40
+}
+```
+
+_Response body: 503 Service Unavailable_
+
+![Evidencia](<HU-0010/Caso 8/Captura de pantalla_22-11-2026_84914_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "No fue posible actualizar los parámetros de la especialidad",
+  "data": null,
+  "success": false
+}
+```
+
+### 2.8. HU-011: Registrar sedes físicas y crear consultorios
+
+**Endpoints:**
+
+- `POST /api/v1/sedes/`
+- `POST /api/v1/sedes/{sede_id}/consultorios`
+
+#### CASO 1: Registro exitoso de una sede física
+
+**Resultado esperado:** 201 Created
+
+**Resultado obtenido:** 201 Created ✅
+
+##### Prueba
+
+**Endpoint:** `POST /api/v1/sedes/`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "nombre": "Sede Cabecera",
+  "direccion": "Cra 33 # 42-10",
+  "ciudad": "Bucaramanga",
+  "latitud": 7.1193,
+  "longitud": -73.1227
+}
+```
+
+_Response body: 201 Created_
+
+![Evidencia](<HU-0011/Caso 1/Captura de pantalla_22-11-2026_101139_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Operación exitosa: Registrar una sede física",
+  "data": {
+    "sede_id": 4,
+    "nombre": "Sede Cabecera"
+  },
+  "success": true
+}
+```
+
+#### CASO 2: Creación exitosa de un consultorio en una sede
+
+**Resultado esperado:** 201 Created
+
+**Resultado obtenido:** 201 Created ✅
+
+##### Prueba
+
+**Endpoint:** `POST /api/v1/sedes/1/consultorios`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "codigo": "C-103",
+  "tipo": "CONSULTA_EXTERNA"
+}
+```
+
+_Response body: 201 Created_
+
+![Evidencia](<HU-0011/Caso 2/Captura de pantalla_22-11-2026_101316_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Operación exitosa: Crear un consultorio u oficina",
+  "data": {
+    "consultorio_id": 31,
+    "sede_id": 1,
+    "codigo": "C-103",
+    "tipo": "CONSULTA_EXTERNA"
+  },
+  "success": true
+}
+```
+
+#### CASO 3: Datos inválidos (nombre numérico y JSON mal formado)
+
+**Resultado esperado:** 400 Bad Request / 400 Bad Request
+
+**Resultado obtenido:** 400 Bad Request / 400 Bad Request ✅
+
+##### Prueba 1 de 2
+
+_El nombre se envía como número._
+
+**Endpoint:** `POST /api/v1/sedes/`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "nombre": 144,
+  "direccion": "Cra 33 # 42-10",
+  "ciudad": "Bucaramanga",
+  "latitud": 7.1193,
+  "longitud": -73.1227
+}
+```
+
+_Response body: 400 Bad Request_
+
+![Evidencia](<HU-0011/Caso 3/Captura de pantalla_22-11-2026_101438_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Error en el campo 'nombre': Input should be a valid string",
+  "data": null,
+  "success": false
+}
+```
+
+##### Prueba 2 de 2
+
+_JSON mal formado en el campo longitud._
+
+**Endpoint:** `POST /api/v1/sedes/`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "nombre": "Sede Cabecera",
+  "direccion": "Cra 33 # 42-10",
+  "ciudad": "Bucaramanga",
+  "latitud": 7.1193,
+  "longitud": -"adfgg"
+}
+```
+
+_Response body: 400 Bad Request_
+
+![Evidencia](<HU-0011/Caso 3/Captura de pantalla_22-11-2026_101533_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Error en el campo '126': JSON decode error",
+  "data": null,
+  "success": false
+}
+```
+
+#### CASO 4: Conflicto: ya existe una sede en esa dirección
+
+**Resultado esperado:** 409 Conflict
+
+**Resultado obtenido:** 409 Conflict ✅
+
+##### Prueba
+
+**Endpoint:** `POST /api/v1/sedes/`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "nombre": "Sede Cabecera",
+  "direccion": "Cra 33 # 42-10",
+  "ciudad": "Bucaramanga",
+  "latitud": 7.1193,
+  "longitud": -73.1227
+}
+```
+
+_Response body: 409 Conflict_
+
+![Evidencia](<HU-0011/Caso 4/Captura de pantalla_22-11-2026_101657_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Ya existe una sede registrada en esa dirección",
+  "data": null,
+  "success": false
+}
+```
+
+#### CASO 5: Sede sin capacidad y tipo de consultorio incompatible
+
+**Resultado esperado:** 422 Unprocessable Content / 422 Unprocessable Content
+
+**Resultado obtenido:** 422 Unprocessable Content / 422 Unprocessable Content ✅
+
+##### Prueba 1 de 2
+
+_Sede 2._
+
+**Endpoint:** `POST /api/v1/sedes/2/consultorios`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "codigo": "C-103",
+  "tipo": "CONSULTA_EXTERNA"
+}
+```
+
+_Response body: 422 Unprocessable Content_
+
+![Evidencia](<HU-0011/Caso 5/Captura de pantalla_22-11-2026_101844_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "La sede no tiene capacidad para alojar un nuevo consultorio",
+  "data": null,
+  "success": false
+}
+```
+
+##### Prueba 2 de 2
+
+_Sede 3._
+
+**Endpoint:** `POST /api/v1/sedes/3/consultorios`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "codigo": "C-103",
+  "tipo": "CONSULTA_EXTERNA"
+}
+```
+
+_Response body: 422 Unprocessable Content_
+
+![Evidencia](<HU-0011/Caso 5/Captura de pantalla_22-11-2026_101932_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Un consultorio de procedimientos menores no habilita consulta externa general",
+  "data": null,
+  "success": false
+}
+```
+
+#### CASO 6: Sin autenticación (401) y sin permisos (403)
+
+**Resultado esperado:** 401 Unauthorized / 403 Forbidden
+
+**Resultado obtenido:** 401 Unauthorized / 403 Forbidden ✅
+
+##### Prueba 1 de 2
+
+_Sin token de autenticación._
+
+**Endpoint:** `POST /api/v1/sedes/`
+
+**Autenticación:** Sin encabezado `Authorization` (sin token)
+
+_Request body:_
+
+```json
+{
+  "nombre": "Sede Cabecera",
+  "direccion": "Cra 33 # 42-10",
+  "ciudad": "Bucaramanga",
+  "latitud": 7.1193,
+  "longitud": -73.1227
+}
+```
+
+_Response body: 401 Unauthorized_
+
+![Evidencia](<HU-0011/Caso 6/Captura de pantalla_22-11-2026_1015_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Token de autenticación inválido o ausente",
+  "data": null,
+  "success": false
+}
+```
+
+##### Prueba 2 de 2
+
+_Token sin permisos._
+
+**Endpoint:** `POST /api/v1/sedes/`
+
+**Autenticación:** `Authorization: Bearer token_sin_permiso`
+
+_Request body:_
+
+```json
+{
+  "nombre": "Sede Cabecera",
+  "direccion": "Cra 33 # 42-10",
+  "ciudad": "Bucaramanga",
+  "latitud": 7.1193,
+  "longitud": -73.1227
+}
+```
+
+_Response body: 403 Forbidden_
+
+![Evidencia](<HU-0011/Caso 6/Captura de pantalla_22-11-2026_10146_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "No cuenta con permisos para esta operación",
+  "data": null,
+  "success": false
+}
+```
+
+#### CASO 7: Falla del servicio al registrar la sede o el consultorio
+
+**Resultado esperado:** 503 Service Unavailable / 503 Service Unavailable
+
+**Resultado obtenido:** 503 Service Unavailable / 503 Service Unavailable ✅
+
+##### Prueba 1 de 2
+
+_sede_id = 99999999 (simula falla del servicio)._
+
+**Endpoint:** `POST /api/v1/sedes/99999999/consultorios`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "codigo": "C-101",
+  "tipo": "CONSULTA_EXTERNA"
+}
+```
+
+_Response body: 503 Service Unavailable_
+
+![Evidencia](<HU-0011/Caso 7/Captura de pantalla_22-11-2026_10818_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "No fue posible registrar la sede o el consultorio",
+  "data": null,
+  "success": false
+}
+```
+
+##### Prueba 2 de 2
+
+_nombre = falla-db (simula falla de base de datos)._
+
+**Endpoint:** `POST /api/v1/sedes/`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "nombre": "falla-db",
+  "direccion": "Cra 33 # 42-10",
+  "ciudad": "Bucaramanga",
+  "latitud": 7.1193,
+  "longitud": -73.1227
+}
+```
+
+_Response body: 503 Service Unavailable_
+
+![Evidencia](<HU-0011/Caso 7/Captura de pantalla_22-11-2026_101031_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "No fue posible registrar la sede o el consultorio",
+  "data": null,
+  "success": false
+}
+```
+
+### 2.9. HU-013: Controlar el límite de aforo de una sede
 
 **CASO 1:**
 
@@ -330,7 +3013,7 @@ _Response body: 503 Error: Service unavailable_
 
 ```
 
-### 2.2. HU-014: Generar los espacios de la agenda médica
+### 2.11. HU-014: Generar los espacios de la agenda médica
 
 **CASO 1:**
 
@@ -551,7 +3234,7 @@ _Response body: 503 Error: Service unavailable_
 
 ```
 
-### 2.3. HU-015: Consultar la disponibilidad de la agenda
+### 2.11. HU-015: Consultar la disponibilidad de la agenda
 
 **CASO 1:**
 
@@ -1530,7 +4213,7 @@ _Response body: 503 Error: Service unavailable_
 
 ```
 
-### 2.4. HU-018: Agendar una cita médica
+### 2.12. HU-018: Agendar una cita médica
 
 **CASO 1:**
 
@@ -1761,7 +4444,7 @@ _Response body: 503 Error: Service unavailable_
 
 ```
 
-### 2.5. HU-019: Reprogramar o cancelar una cita médica
+### 2.13. HU-019: Reprogramar o cancelar una cita médica
 
 **CASO 1:**
 
@@ -1993,7 +4676,7 @@ _Response body: 503 Error: Service unavailable_
 
 ```
 
-### 2.6. HU-020: Confirmar la llegada del paciente (check-in)
+### 2.14. HU-020: Confirmar la llegada del paciente (check-in)
 
 **CASO 1:**
 
@@ -2131,7 +4814,7 @@ _Response body: 503 Error: Service unavailable_
 
 ```
 
-### 2.7. HU-031: Autenticarse y validar permisos por rol
+### 2.15. HU-031: Autenticarse y validar permisos por rol
 
 **CASO 1:**
 

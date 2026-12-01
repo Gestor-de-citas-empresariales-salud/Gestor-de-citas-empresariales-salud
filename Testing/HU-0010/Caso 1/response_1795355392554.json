@@ -1,0 +1,8 @@
+{
+  "mensaje": "Operación exitosa: Definir la duración base de la cita por especialidad",
+  "data": {
+    "especialidad_id": 1,
+    "duracion_base_minutos": 40
+  },
+  "success": true
+}

@@ -1,0 +1,11 @@
+{
+  "mensaje": "Operación exitosa: Registrar los datos de un paciente",
+  "data": {
+    "paciente_id": "52804bbb-ea92-43e0-90b6-a260b3fdc8b2",
+    "numero_documento": "1098768432",
+    "nombres": "Laura",
+    "apellidos": "Pedraza Orozco",
+    "token_inicial": "eyJhbGciOi..."
+  },
+  "success": true
+}

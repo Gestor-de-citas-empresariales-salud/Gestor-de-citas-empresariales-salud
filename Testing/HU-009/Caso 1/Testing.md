@@ -1,0 +1,47 @@
+# HU-009 — CASO 1
+
+**Historia de usuario:** HU-009: Crear especialidades y asociar códigos CUPS
+
+**Escenario:** Creación exitosa de una especialidad
+
+**Endpoint(s):**
+
+- `POST /api/v1/especialidades/`
+
+**Resultado esperado:** 201 Created
+
+**Resultado obtenido:** 201 Created ✅ Aprobado
+
+---
+
+## Prueba
+
+**Endpoint:** `POST /api/v1/especialidades/`
+
+**Autenticación:** `Authorization: Bearer token_admin`
+
+_Request body:_
+
+```json
+{
+  "nombre": "Cardiología",
+  "descripcion": "Atención cardiovascular",
+  "alta_complejidad": true
+}
+```
+
+_Response body: 201 Created_
+
+![Evidencia](<Captura de pantalla_19-11-2026_141145_127.0.0.1.jpeg>)
+
+```json
+{
+  "mensaje": "Operación exitosa: Crear una nueva especialidad",
+  "data": {
+    "especialidad_id": 11,
+    "nombre": "Cardiología"
+  },
+  "success": true
+}
+```
+

@@ -1,0 +1,8 @@
+{
+  "mensaje": "Operación exitosa: Registrar una sede física",
+  "data": {
+    "sede_id": 4,
+    "nombre": "Sede Cabecera"
+  },
+  "success": true
+}
